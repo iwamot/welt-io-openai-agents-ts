@@ -175,7 +175,7 @@ test("preserves file bytes and names while selecting tools by their own identity
       const events: RunStreamEvent[] = [],
         expected: RenderableEvent[] = [];
       for (const [i, [output, files]] of selected.entries()) {
-        const callId = "call_" + (i + 1),
+        const callId = `call_${i + 1}`,
           name = i % 2 === 0 ? "make_file" : "other";
         events.push(
           new RunItemStreamEvent(
