@@ -57,7 +57,7 @@ test("preserves each upload and completed assistant history in conversation orde
         expected: AgentInputItem[] = [];
       for (let i = 0; i < selected.length; i += width) {
         const group = selected.slice(i, i + width),
-          text = "reply " + i + " 日本語\n ";
+          text = `reply ${i} 日本語\n `;
         messages.push(
           { role: "user", content: group.map(([wire]) => wire) },
           { role: "assistant", content: [{ text }] },
