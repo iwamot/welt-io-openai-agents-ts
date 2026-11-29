@@ -39,9 +39,9 @@ const app = new BedrockAgentCoreApp({
 app.run();
 ```
 
-An agent with approval tools keeps the run states it needs to resume; [`examples/agent`](examples/agent) shows that — a Map under the interrupt ids, filled as the stops go by and emptied when their answers arrive.
+An agent with approval tools keeps the run states it needs to resume; [`examples/agent`](examples/agent) keeps each one in an S3 bucket as the SDK's serialized `RunState`, written when its questions stream out and removed when their answers arrive, so that the answers can resume it in whichever process receives them.
 
-To see it in Slack, run the file (`node main.ts`). It serves on port 8080, where Welt's local mode reaches it, so follow [Welt's Quick Start](https://github.com/iwamot/welt#quick-start) with this file in place of the example agent. To deploy, follow the example's [Deploy](examples/agent#deploy) section with this file in place of the downloaded `main.ts`, then point Welt's `AGENT_ARN` at the runtime.
+To see it in Slack, run the file (`node main.ts`). It serves on port 8080, where Welt's local mode reaches it, so follow [Welt's Quick Start](https://github.com/iwamot/welt#quick-start) with this file in place of the example agent. To deploy, follow the example's [AgentCore Runtime](examples/agent#deploy-to-agentcore-runtime) section with this file in place of the downloaded `main.ts`, then point Welt's `AGENT_ARN` at the runtime. On [Lambda Web Functions](examples/agent#deploy-to-aws-lambda-web-functions), the file also has to serve on the address the runtime names in `AWS_LAMBDA_HTTP_ENDPOINT`, as the example's does; point Welt's `AGENT_URL` at the Web Function.
 
 See [`examples/agent`](examples/agent) for the full version — the smallest complete agent built on this package (text streaming, tool use, file output, file input, and human-approval tools), with the model on Amazon Bedrock's OpenAI-compatible endpoint instead of the OpenAI platform, wired in through the `runner` option. The sections below cover the handler and the adapters it wires in.
 
@@ -175,7 +175,7 @@ A run that stops on approvals ends its stream with one `interrupt` event per pen
 
 On the SDK side:
 
-- **Resume is a state round trip.** An interrupted streamed run exposes its `RunState` as `run.state`. The host app stashes it, and hands it back to `startReply` with the answers, which applies them and runs the same agent again on it. An in-memory stash works on AgentCore Runtime, where each session keeps its own microVM, until the runtime stops that microVM. A later answer then gets Welt's resume-failure notice; see [Expiry](https://github.com/iwamot/welt/blob/main/docs/interrupts.md#behavior-details).
+- **Resume is a state round trip.** An interrupted streamed run exposes its `RunState` as `run.state`. The host app stashes it, and hands it back to `startReply` with the answers, which applies them and runs the same agent again on it. An in-memory stash works on AgentCore Runtime, where each session keeps its own microVM, until the runtime stops that microVM. A later answer then gets Welt's resume-failure notice; see [Expiry](https://github.com/iwamot/welt/blob/main/docs/interrupts.md#behavior-details). `RunState`'s `toString()` and `RunState.fromString()` carry the state through storage instead, which also resumes on hosts that route an answer to any environment, such as Lambda Web Functions; the [example agent](examples/agent) keeps it in S3. The state `startReply` hands back is typed by what the adapter uses of it, so narrow it with `instanceof RunState` before calling `toString()`.
 - **Welt resumes once every question is answered.** There is no partial resume on the wire, so the state's approvals are all applied in one call.
 - **Approved tools run on the resumed stream.** Each tool output names its own tool on this SDK, so `renderableEvents` needs nothing beyond the stream itself — their files keep flowing on resume as-is.
 
