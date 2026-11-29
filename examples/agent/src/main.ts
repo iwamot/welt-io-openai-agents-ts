@@ -9,7 +9,8 @@
  * `startReply` reads which envelope Welt sent (a conversation turn, or
  * the answers that resume an interrupted run), decodes it, and starts the
  * run; `renderableEvents` reduces what it streams. Keeping an interrupted
- * run until its buttons are answered is this file's job, below.
+ * run until its buttons are answered is this file's job, below: it keeps
+ * each one in S3, so that the answers can resume it wherever they arrive.
  *
  * The model runs on Amazon Bedrock through the OpenAI-compatible
  * `bedrock-mantle` endpoint, so the OpenAI client needs nothing beyond a
@@ -23,9 +24,17 @@
 
 import { randomUUID } from "node:crypto";
 import {
+  DeleteObjectCommand,
+  GetObjectCommand,
+  NoSuchKey,
+  PutObjectCommand,
+  S3Client,
+} from "@aws-sdk/client-s3";
+import {
   Agent,
   OpenAIProvider,
   Runner,
+  RunState,
   setTracingDisabled,
   tool,
 } from "@openai/agents";
@@ -193,36 +202,92 @@ const agent = new Agent({
 // its files to the model.
 const FILES_FROM = ["create_sample_file", "sample_draft_report"];
 
-// The states of the runs that stopped for approval, under the ids of the
-// approvals they stopped on — Welt sends those ids back when the buttons
-// are answered. An entry lives as long as this process: AgentCore Runtime
-// gives each session its own microVM, so a resume that arrives after it
-// was recycled finds nothing and throws, which Welt renders as its
-// resume-failure notice.
-const interrupted = new Map<string, InterruptedState>();
+// The runs that stopped for approval, held in S3 under the ids of the
+// approvals they stopped on — Welt sends those ids back when the buttons are
+// answered, and the request that carries them may reach another process or
+// machine than the one that stopped.
+const bucket = process.env.SESSION_BUCKET;
+if (!bucket) {
+  throw new Error(
+    "SESSION_BUCKET must name the bucket that holds interrupted runs.",
+  );
+}
+// The bucket may be in another region than the agent; follow S3 there.
+const s3 = new S3Client({ followRegionRedirects: true });
+
+function heldKey(interruptId: string): string {
+  return `interrupted/${interruptId}.json`;
+}
+
+/** What one held object carries: the run, and every id it stopped on. */
+type Held = { interruptIds: string[]; state: string };
 
 /**
- * Take the run the answered approvals belong to out of the map.
+ * Keep a stopped run until its approvals are answered.
+ *
+ * Every id of the stop gets the same object, since the answers name any of
+ * them. The adapter hands the state back as the part of it the adapter
+ * uses; the SDK's own `RunState` is what can be written out.
+ */
+async function hold(
+  state: InterruptedState,
+  interruptIds: string[],
+): Promise<void> {
+  if (!(state instanceof RunState)) {
+    throw new Error("A streamed run's state is the SDK's RunState.");
+  }
+  const held: Held = { interruptIds, state: state.toString() };
+  const body = JSON.stringify(held);
+  await Promise.all(
+    interruptIds.map((id) =>
+      s3.send(
+        new PutObjectCommand({ Bucket: bucket, Key: heldKey(id), Body: body }),
+      ),
+    ),
+  );
+}
+
+/** Read the object held under an approval id, if one is held. */
+async function heldBody(interruptId: string): Promise<string | undefined> {
+  try {
+    const held = await s3.send(
+      new GetObjectCommand({ Bucket: bucket, Key: heldKey(interruptId) }),
+    );
+    return await held.Body?.transformToString();
+  } catch (error) {
+    if (error instanceof NoSuchKey) {
+      return undefined;
+    }
+    throw error;
+  }
+}
+
+/**
+ * Take the held run the answered approvals belong to.
  *
  * A stop's questions are answered together, so every id in one payload
- * names the same run — the first answered id found held settles which.
- * The whole stop leaves the map with it, before the resume runs. An
- * answered id the map no longer holds means this process lost the run,
- * so there is nothing left to resume.
+ * names the same run, and the whole stop is dropped here, before the resume
+ * runs. An answered id no longer held means the run was answered already or
+ * cleared, and there is nothing left to resume.
  */
-function resumed(answers: Readonly<Record<string, unknown>>): InterruptedState {
-  const state = Object.keys(answers)
-    .map((id) => interrupted.get(id))
-    .find((held) => held !== undefined);
-  if (state === undefined) {
-    throw new Error("No interrupted run to resume in this session.");
-  }
-  for (const [id, held] of interrupted) {
-    if (held === state) {
-      interrupted.delete(id);
+async function resumed(
+  answers: Readonly<Record<string, unknown>>,
+): Promise<InterruptedState> {
+  for (const answeredId of Object.keys(answers)) {
+    const body = await heldBody(answeredId);
+    if (body === undefined) {
+      continue;
     }
+    const held: Held = JSON.parse(body);
+    const state = await RunState.fromString(agent, held.state);
+    await Promise.all(
+      held.interruptIds.map((id) =>
+        s3.send(new DeleteObjectCommand({ Bucket: bucket, Key: heldKey(id) })),
+      ),
+    );
+    return state;
   }
-  return state;
+  throw new Error("No interrupted run to resume in this session.");
 }
 
 const app = new BedrockAgentCoreApp({
@@ -235,23 +300,38 @@ const app = new BedrockAgentCoreApp({
 
       const run = await startReply(agent, payload, {
         runner,
-        ...(answers === undefined ? {} : { state: resumed(answers) }),
+        ...(answers === undefined ? {} : { state: await resumed(answers) }),
       });
 
+      const interruptIds: string[] = [];
       for await (const event of renderableEvents(run, {
         filesFrom: FILES_FROM,
       })) {
         if ("interrupt" in event) {
-          // The run stopped here, and its state is what answers this
-          // question when the buttons come back.
-          interrupted.set(event.interrupt.id, run.state);
+          interruptIds.push(event.interrupt.id);
         }
         // The AgentCore Runtime SDK puts a yielded object's `data` field
         // on the SSE `data:` line.
         yield { data: event };
       }
+      if (interruptIds.length > 0) {
+        // The run stopped, and its state is what answers these questions
+        // when the buttons come back.
+        await hold(run.state, interruptIds);
+      }
     },
   },
 });
 
-app.run();
+// Lambda Web Functions name the address to serve on, as host:port; AgentCore
+// Runtime, and a local run, take the SDK's default of port 8080.
+const lambdaEndpoint = process.env.AWS_LAMBDA_HTTP_ENDPOINT;
+if (lambdaEndpoint) {
+  const colon = lambdaEndpoint.lastIndexOf(":");
+  app.run({
+    host: lambdaEndpoint.slice(0, colon),
+    port: Number(lambdaEndpoint.slice(colon + 1)),
+  });
+} else {
+  app.run();
+}
