@@ -175,21 +175,28 @@ const provider = new OpenAIProvider({
 // CommonJS, which cannot represent one.
 const runner = new Runner({ modelProvider: provider });
 
+// What the model is told about the thread it replies in. Welt puts each
+// person's name in front of their message, and a model told nothing about
+// it may start its own reply with a name too.
+const SYSTEM_PROMPT = [
+  "You are an assistant taking part in a Slack thread, where several people may write.",
+  'Each person\'s message in the conversation starts with their name, like "@name: ", so that you can tell who said what. Your own replies are already posted under your name, so begin each reply with its content.',
+  "Your replies are shown in Slack as Markdown, so headings, lists, tables, and code blocks all display as written.",
+  'When a tool call\'s result says its execution "was not approved", that tool did not run, so say plainly that the action was not performed.',
+].join("\n\n");
+
 const agent = new Agent({
   // Any model the account may invoke that serves `/openai/v1/responses`
   // and reads files; an empty MODEL_ID means unset, like Welt's own
   // variables.
   model: process.env.MODEL_ID || "google.gemma-4-31b",
   name: "welt-example",
-  // A rejected approval reaches the model as the tool's result ("Tool
-  // execution was not approved."), and models of several families read
-  // right past it, reporting the action as completed. The rule exists
-  // because nothing else in the conversation marks the call as unrun.
-  instructions:
-    'When a tool call\'s result says its execution "was not approved", ' +
-    "that tool did not run. Say plainly that the action was not " +
-    "performed — never describe it as completed, in progress, or " +
-    "pending.",
+  // The last paragraph: a rejected approval reaches the model as the
+  // tool's result ("Tool execution was not approved."), and models of
+  // several families read right past it, reporting the action as
+  // completed. The rule exists because nothing else in the conversation
+  // marks the call as unrun.
+  instructions: SYSTEM_PROMPT,
   tools: [
     currentTime,
     createSampleFile,
