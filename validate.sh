@@ -9,9 +9,7 @@ mise install
 # TypeScript
 aube install --frozen-lockfile
 mise run licenses node
-# 1251052 (GHSA-25mm-r35j-6hgm, tar): @openai/agents-core pins tar 7.5.22,
-# and no 7.x release fixes it.
-aube audit --fix update --ignore-unfixable --ignore 1251052
+aube audit --fix update --ignore-unfixable
 aube run prune
 aube run check:write
 aube run build
