@@ -14,8 +14,8 @@ importers:
   .:
     devDependencies:
       '@openai/agents':
-        specifier: 0.23.0
-        version: 0.23.0(@aws-sdk/credential-provider-node@3.972.100)(@smithy/signature-v4@5.7.5)(ws@8.23.1)(zod@4.6.7)
+        specifier: 0.23.1
+        version: 0.23.1(@aws-sdk/credential-provider-node@3.972.100)(@smithy/signature-v4@5.7.5)(ws@8.23.1)(zod@4.6.7)
       '@types/node':
         specifier: 26.6.11
         version: 26.6.11
@@ -32,8 +32,8 @@ importers:
         specifier: 3.1183.0
         version: 3.1183.0
       '@openai/agents':
-        specifier: 0.23.0
-        version: 0.23.0(@aws-sdk/credential-provider-node@3.972.100)(@smithy/signature-v4@5.7.5)(ws@8.23.1)(zod@4.6.7)
+        specifier: 0.23.1
+        version: 0.23.1(@aws-sdk/credential-provider-node@3.972.100)(@smithy/signature-v4@5.7.5)(ws@8.23.1)(zod@4.6.7)
       '@welt-io/openai-agents':
         specifier: workspace:*
         version: link:../..
@@ -238,26 +238,26 @@ packages:
     resolution: {integrity: sha512-laVmIhPGpWi7rG9q+0UigblRN0Hws/Yjlb6qLFtVqryXVLkc4h+yN8z731POD2LnAGQlFe7/tXhUm7Bi0YB91g==}
     engines: {node: '>=20'}
 
-  '@openai/agents-core@0.23.0':
-    resolution: {integrity: sha512-X/CwfVVDYZ4hs2L21nPyTWtF/pBOSBkJBKlCvJ9+gLqwUO8P5UGq4MRvIQeLlhgBWa2EhQF9LQRSQ1OZODw0Ag==}
+  '@openai/agents-core@0.23.1':
+    resolution: {integrity: sha512-6+vknPBGwIJ667IvQiArCMEXVvt7dMnOgeXt6uTfpHEhIQC2lWnZD04v6ucDopbiKRVDsa2L2N5Qf6y93DMXLQ==}
     peerDependencies:
       zod: ^4.0.0
     peerDependenciesMeta:
       zod:
         optional: true
 
-  '@openai/agents-openai@0.23.0':
-    resolution: {integrity: sha512-ZNjvu2qYm9BWHYFpIsnwxKJy/kGqNsy6pvsAiKEDOjx6WUQyhoCN7tHjETERECmOzcK0j4YSbN/pAumEQYkCiQ==}
+  '@openai/agents-openai@0.23.1':
+    resolution: {integrity: sha512-tmcsKxDjqC19WhlY1fpRwz63HHmoZwnOnZYHpK8h44uHpBrg7z9pggIIia0e+xkziY3adYNJAOMmQqK9+3WV2A==}
     peerDependencies:
       zod: ^4.0.0
 
-  '@openai/agents-realtime@0.23.0':
-    resolution: {integrity: sha512-SjK5sKX6SJbDjvpSWTiRlezOMe7j2l8co/sZLzMAcLynS1ynVPP+MMcmqMgmSTsYIdzXtOGcGj6TdRnnr6smmw==}
+  '@openai/agents-realtime@0.23.1':
+    resolution: {integrity: sha512-eGTLbWTjfDM2hPHNNkmRBNxSzdWipibsthEXYyMN2+Ytd+OD28SrZApOpNFyZ9RycH54uSB5mJaUAJ72Um0uDA==}
     peerDependencies:
       zod: ^4.0.0
 
-  '@openai/agents@0.23.0':
-    resolution: {integrity: sha512-va6ZoNSXEdNehmTDSmyRanYrouhS396LEDuvVtM17CqTz/VGn8b6AfeLh6pcVPQxF0JHOP+paODQhR7YfJtpOQ==}
+  '@openai/agents@0.23.1':
+    resolution: {integrity: sha512-Slxp9z3OOo70Q60hX1UtTSaCABDGfq5RjTwb0CyI/PgeJSLl3Z1iaFp8cinAIC4++S8cgr2AnSI8fQprgmiNyw==}
     peerDependencies:
       zod: ^4.0.0
 
@@ -1128,7 +1128,7 @@ snapshots:
       zod: 4.6.7
     optional: true
 
-  '@openai/agents-core@0.23.0(@aws-sdk/credential-provider-node@3.972.100)(@smithy/signature-v4@5.7.5)(ws@8.23.1)(zod@4.6.7)':
+  '@openai/agents-core@0.23.1(@aws-sdk/credential-provider-node@3.972.100)(@smithy/signature-v4@5.7.5)(ws@8.23.1)(zod@4.6.7)':
     dependencies:
       '@standard-schema/spec': 1.1.0
       debug: 4.4.3
@@ -1146,9 +1146,9 @@ snapshots:
       - undici
       - ws
 
-  '@openai/agents-openai@0.23.0(@aws-sdk/credential-provider-node@3.972.100)(@smithy/signature-v4@5.7.5)(ws@8.23.1)(zod@4.6.7)':
+  '@openai/agents-openai@0.23.1(@aws-sdk/credential-provider-node@3.972.100)(@smithy/signature-v4@5.7.5)(ws@8.23.1)(zod@4.6.7)':
     dependencies:
-      '@openai/agents-core': 0.23.0(@aws-sdk/credential-provider-node@3.972.100)(@smithy/signature-v4@5.7.5)(ws@8.23.1)(zod@4.6.7)
+      '@openai/agents-core': 0.23.1(@aws-sdk/credential-provider-node@3.972.100)(@smithy/signature-v4@5.7.5)(ws@8.23.1)(zod@4.6.7)
       openai: 7.56.0(@aws-sdk/credential-provider-node@3.972.100)(@smithy/signature-v4@5.7.5)(ws@8.23.1)(zod@4.6.7)
       zod: 4.6.7
     transitivePeerDependencies:
@@ -1160,9 +1160,9 @@ snapshots:
       - undici
       - ws
 
-  '@openai/agents-realtime@0.23.0(@aws-sdk/credential-provider-node@3.972.100)(@smithy/signature-v4@5.7.5)(zod@4.6.7)':
+  '@openai/agents-realtime@0.23.1(@aws-sdk/credential-provider-node@3.972.100)(@smithy/signature-v4@5.7.5)(zod@4.6.7)':
     dependencies:
-      '@openai/agents-core': 0.23.0(@aws-sdk/credential-provider-node@3.972.100)(@smithy/signature-v4@5.7.5)(ws@8.23.1)(zod@4.6.7)
+      '@openai/agents-core': 0.23.1(@aws-sdk/credential-provider-node@3.972.100)(@smithy/signature-v4@5.7.5)(ws@8.23.1)(zod@4.6.7)
       '@types/ws': 8.18.2
       openai: 7.56.0(@aws-sdk/credential-provider-node@3.972.100)(@smithy/signature-v4@5.7.5)(ws@8.23.1)(zod@4.6.7)
       ws: 8.23.1
@@ -1177,11 +1177,11 @@ snapshots:
       - undici
       - utf-8-validate
 
-  '@openai/agents@0.23.0(@aws-sdk/credential-provider-node@3.972.100)(@smithy/signature-v4@5.7.5)(ws@8.23.1)(zod@4.6.7)':
+  '@openai/agents@0.23.1(@aws-sdk/credential-provider-node@3.972.100)(@smithy/signature-v4@5.7.5)(ws@8.23.1)(zod@4.6.7)':
     dependencies:
-      '@openai/agents-core': 0.23.0(@aws-sdk/credential-provider-node@3.972.100)(@smithy/signature-v4@5.7.5)(ws@8.23.1)(zod@4.6.7)
-      '@openai/agents-openai': 0.23.0(@aws-sdk/credential-provider-node@3.972.100)(@smithy/signature-v4@5.7.5)(ws@8.23.1)(zod@4.6.7)
-      '@openai/agents-realtime': 0.23.0(@aws-sdk/credential-provider-node@3.972.100)(@smithy/signature-v4@5.7.5)(zod@4.6.7)
+      '@openai/agents-core': 0.23.1(@aws-sdk/credential-provider-node@3.972.100)(@smithy/signature-v4@5.7.5)(ws@8.23.1)(zod@4.6.7)
+      '@openai/agents-openai': 0.23.1(@aws-sdk/credential-provider-node@3.972.100)(@smithy/signature-v4@5.7.5)(ws@8.23.1)(zod@4.6.7)
+      '@openai/agents-realtime': 0.23.1(@aws-sdk/credential-provider-node@3.972.100)(@smithy/signature-v4@5.7.5)(zod@4.6.7)
       openai: 7.56.0(@aws-sdk/credential-provider-node@3.972.100)(@smithy/signature-v4@5.7.5)(ws@8.23.1)(zod@4.6.7)
       zod: 4.6.7
     transitivePeerDependencies:
