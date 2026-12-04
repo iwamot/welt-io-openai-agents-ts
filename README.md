@@ -4,6 +4,8 @@
 [![node](https://img.shields.io/node/v/%40welt-io%2Fopenai-agents.svg)](https://www.npmjs.com/package/@welt-io/openai-agents)
 [![@openai/agents](https://img.shields.io/npm/dependency-version/%40welt-io%2Fopenai-agents/peer/%40openai%2Fagents.svg)](https://www.npmjs.com/package/@openai/agents)
 
+> **No longer maintained.** From v0.13.0, Welt speaks [AG-UI](https://docs.ag-ui.com) instead of this wire contract, so an agent whose framework has an AG-UI integration needs no adapter; [welt-samples](https://github.com/iwamot/welt-samples) has sample agents. This adapter works with Welt up to v0.12.
+
 The [OpenAI Agents SDK](https://openai.github.io/openai-agents-js/) (TypeScript) adapter for [Welt](https://github.com/iwamot/welt)'s wire contract.
 
 ## Install
